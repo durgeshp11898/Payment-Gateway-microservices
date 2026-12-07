@@ -1,3 +1,7 @@
 spring:
   application:
     name: Razorpay-Clone
+  profiles:
+    active: dev
+server:
+  port: 8081
