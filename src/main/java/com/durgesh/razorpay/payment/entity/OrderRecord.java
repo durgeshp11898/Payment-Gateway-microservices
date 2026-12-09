@@ -1,8 +1,12 @@
 package com.durgesh.razorpay.payment.entity;
 
+import com.durgesh.razorpay.common.enums.OrderStatus;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
 
+import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.UUID;
 
 @Entity
@@ -29,7 +33,18 @@ public class OrderRecord {
     @Embedded
     private Money amount;
 
-    @Column(length = 100)
-    private String receipt;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "order_status", nullable = false, length = 20)
+    private OrderStatus orderStatus = OrderStatus.CREATED;
+
+    @Column(nullable = false)
+    private Integer attempts;
+
+    @JdbcTypeCode(org.hibernate.type.SqlTypes.JSON) //help us convert json to Map<String, Object> and vice versa
+    @Column(columnDefinition = "jsonb")
+    private Map<String, Object> notes;
+
+    @Column(name = "expires_at", nullable = false)
+    private LocalDateTime expiresAt;
 
 }
