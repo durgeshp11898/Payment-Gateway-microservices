@@ -18,6 +18,6 @@ public class SettlementPayment {
 
     @MapsId("settlementId")
     @ManyToOne(fetch = FetchType.LAZY,optional = false)
-    @Column(name = "settlement_id", nullable = false)
+    @JoinColumn(name = "settlement_id", nullable = false)
     private Settlement settlement;
 }
