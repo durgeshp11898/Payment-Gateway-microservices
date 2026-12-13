@@ -33,6 +33,7 @@ public class AuthServiceImpl implements AuthService {
         Merchant merchant = Merchant.builder()
                 .name(request.name())
                 .email(request.email())
+                .contactNumber(request.contactNumber())
                 .businessName(request.businessName())
                 .businessType(request.businessType())
                 .status(MerchantStatus.PENDING_KYC)
