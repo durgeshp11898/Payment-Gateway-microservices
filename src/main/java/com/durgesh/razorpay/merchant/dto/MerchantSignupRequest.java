@@ -22,6 +22,10 @@ public record MerchantSignupRequest(
         @Size(min = 8, message = "Password must be at least 8 characters long")
         String password,
 
+        @NotNull(message = "Contact number cannot be null")
+        @Size(min = 10, max = 13, message = "Contact number must be between 10 and 13 characters")
+        String contactNumber,
+
         @NotNull(message = "Business name cannot be null")
         String businessName,
 

@@ -19,7 +19,7 @@ public class AuthController {
 
     private final AuthService authService;
 
-    @PostMapping
+    @PostMapping("/signup")
     public ResponseEntity<MerchantResponse> signUp(@Valid  @RequestBody MerchantSignupRequest request) {
         log.info("Sign up request: {}", request);
         MerchantResponse merchantResponse =  authService.signup(request);
