@@ -8,7 +8,7 @@ import java.util.UUID;
 @Embeddable
 public class SettlementPaymentId {
 
-    private UUID settlementPaymentId;
+    private UUID settlementId;
 
     private UUID paymentId;
 }
