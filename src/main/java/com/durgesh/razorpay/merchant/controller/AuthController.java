@@ -1,8 +1,8 @@
 package com.durgesh.razorpay.merchant.controller;
 
 
-import com.durgesh.razorpay.merchant.dto.MerchantResponse;
-import com.durgesh.razorpay.merchant.dto.MerchantSignupRequest;
+import com.durgesh.razorpay.merchant.dto.response.MerchantResponse;
+import com.durgesh.razorpay.merchant.dto.request.MerchantSignupRequest;
 import com.durgesh.razorpay.merchant.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

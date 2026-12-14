@@ -46,8 +46,8 @@ public class ApiKey {
     @Column(name = "revoked_at")
     private LocalDateTime revokedAt;
 
-    @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt;
+    @Column(name = "last_used_at", nullable = false)
+    private LocalDateTime lastUsedAt;
 
     @Column(name = "rotated_at")
     private LocalDateTime rotatedAt;
