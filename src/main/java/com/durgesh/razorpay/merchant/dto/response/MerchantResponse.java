@@ -1,4 +1,4 @@
-package com.durgesh.razorpay.merchant.dto;
+package com.durgesh.razorpay.merchant.dto.response;
 
 import com.durgesh.razorpay.common.enums.BusinessType;
 import com.durgesh.razorpay.common.enums.MerchantStatus;
