@@ -2,6 +2,8 @@ package com.durgesh.razorpay.merchant.service.impl;
 
 import com.durgesh.razorpay.common.enums.MerchantStatus;
 import com.durgesh.razorpay.common.enums.UserRole;
+import com.durgesh.razorpay.common.exceptions.DuplicateResourceException;
+import com.durgesh.razorpay.common.utils.ExceptionsUtil;
 import com.durgesh.razorpay.merchant.dto.MerchantResponse;
 import com.durgesh.razorpay.merchant.dto.MerchantSignupRequest;
 import com.durgesh.razorpay.merchant.entity.AppUser;
@@ -9,6 +11,7 @@ import com.durgesh.razorpay.merchant.entity.Merchant;
 import com.durgesh.razorpay.merchant.repository.AppUserRepository;
 import com.durgesh.razorpay.merchant.repository.MerchantRepository;
 import com.durgesh.razorpay.merchant.service.AuthService;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -23,11 +26,12 @@ public class AuthServiceImpl implements AuthService {
     private final AppUserRepository appUserRepository;
 
     @Override
+    @Transactional
     public MerchantResponse signup(MerchantSignupRequest request) {
         log.info("Signing up merchant with request: {}", request.email());
         if(merchantRepository.existsByEmail(request.email())){
             log.error("Merchant with email {} already exists", request.email());
-            throw new RuntimeException("Merchant with email " + request.email() + " already exists");
+            throw new DuplicateResourceException(ExceptionsUtil.MERCHANT_ALREADY_EXISTS, "Merchant with email " + request.email() + " already exists");
         }
 
         Merchant merchant = Merchant.builder()
