@@ -27,18 +27,22 @@ public class OrderRecord {
     @Column(name = "merchant_id", nullable = false)
     private UUID merchantId;
 
-    @Column(nullable = false,name="customer_id")
+    @Column(nullable = true,name="customer_id")
     private UUID customerId;
 
     @Embedded
     private Money amount;
+
+    @Column(length = 100)
+    private String receipt;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "order_status", nullable = false, length = 20)
     private OrderStatus orderStatus = OrderStatus.CREATED;
 
     @Column(nullable = false)
-    private Integer attempts;
+    @Builder.Default
+    private Integer attempts = 0;
 
     @JdbcTypeCode(org.hibernate.type.SqlTypes.JSON) //help us convert json to Map<String, Object> and vice versa
     @Column(columnDefinition = "jsonb")
