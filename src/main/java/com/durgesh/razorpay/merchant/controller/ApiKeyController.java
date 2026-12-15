@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -28,6 +29,21 @@ public class ApiKeyController {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(response);
     }
+
+    @GetMapping("/{merchantID}")
+    public ResponseEntity<List<ApiKeyResponse>> getAllApiKeyList(@PathVariable UUID merchantID) {
+        log.info("Start For Fetching Api Key List With MerchantId :{} ",merchantID);
+        List<ApiKeyResponse> apiKeyResponse=  apiKeyService.fetchApiKeyListOfMerchant(merchantID);
+        log.info("Merchant Api Key List has been Fetched Successfully with List Size : {}",apiKeyResponse.size());
+        return ResponseEntity.status(HttpStatus.OK).body(apiKeyResponse);
+    }
+
+    public ResponseEntity<Void> revokeKeyId(@PathVariable UUID merchantID, @PathVariable UUID keyId) {
+        log.info("Revoking Api Key Id : {} and Merchant Id : {}", keyId,merchantID);
+        apiKeyService.revokeKeyId(merchantID,keyId);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+
 
 }
 
