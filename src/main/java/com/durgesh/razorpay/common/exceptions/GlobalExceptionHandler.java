@@ -23,5 +23,11 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ErrorResponse.of(ex.getErrorCode(), ex.getMessage(), null));
     }
+    @ExceptionHandler(ResourceNotEnabledException.class)
+    public ResponseEntity<ErrorResponse> handleResourceNotEnabledException(ResourceNotEnabledException ex) {
+        log.error("ResourceNotEnabledException occurred: {}", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE)
+                .body(ErrorResponse.of(ex.getErrorCode(), ex.getMessage(), null));
+    }
 
 }

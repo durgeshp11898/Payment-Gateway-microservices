@@ -1,9 +1,11 @@
 package com.durgesh.razorpay.merchant.service.impl;
 
+import com.durgesh.razorpay.common.exceptions.ResourceNotEnabledException;
 import com.durgesh.razorpay.common.exceptions.ResourceNotFoundException;
 import com.durgesh.razorpay.common.utils.ExceptionsUtil;
 import com.durgesh.razorpay.common.utils.RandomizerUtil;
 import com.durgesh.razorpay.merchant.dto.request.ApiKeyRequest;
+import com.durgesh.razorpay.merchant.dto.response.ApiKeyCreateResponse;
 import com.durgesh.razorpay.merchant.dto.response.ApiKeyResponse;
 import com.durgesh.razorpay.merchant.entity.ApiKey;
 import com.durgesh.razorpay.merchant.entity.Merchant;
@@ -60,7 +62,6 @@ public class ApiKeyServiceImpl implements ApiKeyService {
     }
 
     @Override
-    @Transactional
     public List<ApiKeyResponse> fetchApiKeyListOfMerchant(UUID merchantID) {
         log.info("Fetching List Inside Service Impl Layer");
         List<ApiKey> apiKey = apiKeyRepository.findByMerchantId(merchantID);
@@ -92,4 +93,37 @@ public class ApiKeyServiceImpl implements ApiKeyService {
         apiKeyRepository.save(key);
 
     }
+
+    @Override
+    @Transactional
+    public ApiKeyCreateResponse rotateApiKey(UUID merchantID, UUID keyId) {
+        log.debug("Rotating  the keyId :{} Service Impl Layer",keyId);
+        ApiKey key = apiKeyRepository.findById(keyId)
+                .filter(apikey -> apikey.getMerchant().getId().equals(merchantID)) //check key id associated with merchant
+                .orElseThrow(() -> new ResourceNotFoundException(ExceptionsUtil.RESOURCE_NOT_FOUND, "ApiKey", keyId));
+        if (Boolean.FALSE.equals(key.getEnabled())) {
+            throw new ResourceNotEnabledException(
+                    ExceptionsUtil.RESOURCE_NOT_ENABLED,
+                    "KeyId is not enabled in system",
+                    keyId
+            );
+        }
+
+        String newRawSecret = RandomizerUtil.randomBase64(40);
+        key.setPreviousKeysSecretHash(key.getKeySecretHash()); // setting old secret to previous secret and adding new
+        key.setKeySecretHash(newRawSecret); //TODO: need to encode with Bcrypt password encoder
+        key.setRotatedAt(LocalDateTime.now());
+        key.setGracePeriodExpiresAt(LocalDateTime.now().plusHours(24)); //set grace period to 24 hours
+        log.info("Persisting the updated key with new KeySecret ApiKey: {}", key);
+        ApiKey savedApiKey = apiKeyRepository.save(key);
+
+        ApiKeyCreateResponse apiKeyCreateResponse = ApiKeyCreateResponse.builder()
+                .id(savedApiKey.getId())
+                .keyId(savedApiKey.getKeyId())
+                .environment(savedApiKey.getEnvironment())
+                .keySecret(savedApiKey.getKeySecretHash())
+                .build();
+        return apiKeyCreateResponse;
+    }
+
 }

@@ -1,6 +1,7 @@
 package com.durgesh.razorpay.merchant.controller;
 
 import com.durgesh.razorpay.merchant.dto.request.ApiKeyRequest;
+import com.durgesh.razorpay.merchant.dto.response.ApiKeyCreateResponse;
 import com.durgesh.razorpay.merchant.dto.response.ApiKeyResponse;
 import com.durgesh.razorpay.merchant.service.ApiKeyService;
 import jakarta.validation.Valid;
@@ -38,10 +39,19 @@ public class ApiKeyController {
         return ResponseEntity.status(HttpStatus.OK).body(apiKeyResponse);
     }
 
+    @DeleteMapping("/{merchantID}/apiKey/{keyId}/revoke")
     public ResponseEntity<Void> revokeKeyId(@PathVariable UUID merchantID, @PathVariable UUID keyId) {
         log.info("Revoking Api Key Id : {} and Merchant Id : {}", keyId,merchantID);
         apiKeyService.revokeKeyId(merchantID,keyId);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+
+    @PostMapping("/{merchantID}/apiKey/{keyId}/rotate")
+    public ResponseEntity<ApiKeyCreateResponse> rotateApiKey(@PathVariable UUID merchantID, @PathVariable UUID keyId) {
+        log.info("Starting the invoking Rotate API for MerchantId : {} and keyID : {}",merchantID,keyId);
+        ApiKeyCreateResponse apiKeyResponse=   apiKeyService.rotateApiKey(merchantID,keyId);
+        log.info("KeySecret and Api-Key rotation done with Razorpay Server Successfully !");
+        return ResponseEntity.status(HttpStatus.OK).body(apiKeyResponse);
     }
 
 

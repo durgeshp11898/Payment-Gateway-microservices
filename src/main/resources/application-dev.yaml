@@ -28,3 +28,7 @@ logging:
     org.springframework: ERROR
     org.hibernate.SQL: ERROR
     org.hibernate.orm.jdbc.bind: ERROR
+#used in OrderServiceImpl for default time
+payment:
+  order:
+    default-expiry-time: 10
