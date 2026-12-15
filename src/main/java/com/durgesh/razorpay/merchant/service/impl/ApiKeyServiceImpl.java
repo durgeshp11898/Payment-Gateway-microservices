@@ -2,6 +2,7 @@ package com.durgesh.razorpay.merchant.service.impl;
 
 import com.durgesh.razorpay.common.exceptions.ResourceNotFoundException;
 import com.durgesh.razorpay.common.utils.ExceptionsUtil;
+import com.durgesh.razorpay.common.utils.RandomizerUtil;
 import com.durgesh.razorpay.merchant.dto.request.ApiKeyRequest;
 import com.durgesh.razorpay.merchant.dto.response.ApiKeyResponse;
 import com.durgesh.razorpay.merchant.entity.ApiKey;
@@ -15,8 +16,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.Locale;
+import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -32,16 +34,16 @@ public class ApiKeyServiceImpl implements ApiKeyService {
         log.info("Creating API key for merchant: {}", merchantId);
         Merchant merchant = merchantRepository.findById(merchantId).orElseThrow(() ->
                 new ResourceNotFoundException(ExceptionsUtil.MERCHANT_NOT_FOUND, "merchant", "Merchant not found with id: " + merchantId));
-        String keyId = "rzp_"+request.environment().name().toUpperCase()+"big_random_secret";
-        String rawSecret = "bigRandomSecret"; //TODO: replace with cryptoghaphy
+        String keyId = "rzp_"+request.environment().name().toLowerCase()+"_"+ RandomizerUtil.randomBase64(24);
+        String rawSecret = RandomizerUtil.randomBase64(40);
 
-       ApiKey apikey =  ApiKey.builder()
+        ApiKey apikey =  ApiKey.builder()
                 .environment(request.environment())
                 .keyId(keyId)
                 .keySecretHash(rawSecret)
                 .merchant(merchant)
-               .lastUsedAt(LocalDateTime.now())
-               .build();
+                .lastUsedAt(LocalDateTime.now())
+                .build();
         log.info("Saving the ApiKey entry into Db {}",apikey);
         ApiKey savedApiKey = apiKeyRepository.save(apikey);
 
@@ -51,8 +53,43 @@ public class ApiKeyServiceImpl implements ApiKeyService {
                 .enabled(savedApiKey.getEnabled())
                 .environment(savedApiKey.getEnvironment())
                 .lastUsedAt(savedApiKey.getLastUsedAt())
+                .createdAt(LocalDateTime.now())
                 .build();
 
         return reponse;
+    }
+
+    @Override
+    @Transactional
+    public List<ApiKeyResponse> fetchApiKeyListOfMerchant(UUID merchantID) {
+        log.info("Fetching List Inside Service Impl Layer");
+        List<ApiKey> apiKey = apiKeyRepository.findByMerchantId(merchantID);
+        List<ApiKeyResponse> apiKeyResponse = apiKey.stream().map(
+                apikey -> ApiKeyResponse.builder()
+                        .environment(apikey.getEnvironment())
+                        .enabled(apikey.getEnabled())
+                        .lastUsedAt(apikey.getLastUsedAt())
+                        .id(apikey.getId())
+                        .keyId(apikey.getKeyId())
+                        .build()
+        ).collect(Collectors.toList());
+
+        log.debug("Fetched api Key List with Merchant_id : {} Successfully : {}",merchantID,apiKeyResponse);
+
+        return apiKeyResponse;
+    }
+
+    @Override
+    @Transactional
+    public void revokeKeyId(UUID merchantID, UUID keyId) {
+        log.debug("Revoking the keyId :{} Service Impl Layer",keyId);
+        ApiKey key = apiKeyRepository.findById(keyId)
+                .filter(apikey -> apikey.getMerchant().getId().equals(merchantID)) //check key id associated with merchant
+                .orElseThrow(() -> new ResourceNotFoundException(ExceptionsUtil.RESOURCE_NOT_FOUND, "ApiKey", keyId));
+
+        key.setEnabled(false);
+        log.info("KeyId is set to Enable as : {}",key.getEnabled());
+        apiKeyRepository.save(key);
+
     }
 }
