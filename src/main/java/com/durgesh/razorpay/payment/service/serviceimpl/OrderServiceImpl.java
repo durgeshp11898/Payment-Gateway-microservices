@@ -1,12 +1,17 @@
 package com.durgesh.razorpay.payment.service.serviceimpl;
 
 import com.durgesh.razorpay.common.enums.OrderStatus;
+import com.durgesh.razorpay.common.exceptions.BusinessRuleViolationException;
 import com.durgesh.razorpay.common.exceptions.DuplicateResourceException;
+import com.durgesh.razorpay.common.exceptions.ResourceNotFoundException;
 import com.durgesh.razorpay.common.utils.ExceptionsUtil;
 import com.durgesh.razorpay.payment.dto.request.CreateOrderRequest;
 import com.durgesh.razorpay.payment.dto.response.OrderResponse;
+import com.durgesh.razorpay.payment.dto.response.PaymentResponse;
 import com.durgesh.razorpay.payment.entity.OrderRecord;
+import com.durgesh.razorpay.payment.entity.Payment;
 import com.durgesh.razorpay.payment.repository.OrderRepository;
+import com.durgesh.razorpay.payment.repository.PaymentRepository;
 import com.durgesh.razorpay.payment.service.OrderService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -15,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -23,6 +29,7 @@ import java.util.UUID;
 public class OrderServiceImpl implements OrderService {
 
     private final OrderRepository orderRepository;
+    private final PaymentRepository paymentRepository;
 
     @Value("${payment.order.default-expiry-time:15}")
     private int defaultOrderExpiryTime;
@@ -62,5 +69,69 @@ public class OrderServiceImpl implements OrderService {
                 .attempts(order.getAttempts())
                 .build();
         return response;
+    }
+
+    @Override
+    public OrderResponse getById(UUID merchantId, UUID orderId) {
+        log.info("Fetching the OrderId : {} for the MerchantId : {}",orderId,merchantId);
+        OrderRecord order = orderRepository.findByIdAndMerchantId(orderId, merchantId)
+                .orElseThrow(() -> new ResourceNotFoundException(ExceptionsUtil.ORDER_NOT_EXISTS, "ORDER_ID", "Order not found"));
+        log.info("Order Details fetched successfully : {}",order.toString());
+        OrderResponse response = OrderResponse.builder()
+                .id(order.getId())
+                .merchantId(order.getMerchantId())
+                .customerId(order.getCustomerId())
+                .receipt(order.getReceipt())
+                .amount(order.getAmount())
+                .status(order.getOrderStatus())
+                .attempts(order.getAttempts())
+                .notes(order.getNotes())
+                .expiresAt(order.getExpiresAt())
+                .createdAt(LocalDateTime.now()) //TODO : after auditing
+                .build();
+        return response;
+    }
+
+    @Override
+    @Transactional
+    public OrderResponse cancel(UUID merchantId, UUID orderId) {
+        log.info("Fetching the OrderId for cancelling  : {} for the MerchantId : {}",orderId,merchantId);
+        OrderRecord order = orderRepository.findByIdAndMerchantId(orderId, merchantId)
+                .orElseThrow(() -> new ResourceNotFoundException(ExceptionsUtil.ORDER_NOT_EXISTS, "ORDER_ID", "Order not found"));
+        if(order.getOrderStatus().equals(OrderStatus.CANCELLED) || order.getOrderStatus().equals(OrderStatus.PAID)){
+            log.error("Cannot cancel order with status : {}",order.getOrderStatus().name());
+            throw new BusinessRuleViolationException(ExceptionsUtil.CANNOT_CANCLE_ORDER,
+                    "Cannot cancel order with status"+order.getOrderStatus().name());
+        }
+        log.info("Order fetched with status before cancel: {}",order.getOrderStatus().name());
+        order.setOrderStatus(OrderStatus.CANCELLED);
+        orderRepository.save(order);
+        log.info("Order has been cancel successfully with status : {}",order.getOrderStatus().name());
+        OrderResponse response = OrderResponse.builder()
+                .id(order.getId())
+                .merchantId(order.getMerchantId())
+                .customerId(order.getCustomerId())
+                .receipt(order.getReceipt())
+                .amount(order.getAmount())
+                .status(order.getOrderStatus())
+                .attempts(order.getAttempts())
+                .notes(order.getNotes())
+                .expiresAt(order.getExpiresAt())
+                .createdAt(LocalDateTime.now()) //TODO : after auditing
+                .build();
+        return response;
+    }
+
+    @Override
+    public List<PaymentResponse> listPayments(UUID merchantId, UUID orderId) {
+
+        log.info("Fetching the OrderId  : {} for the MerchantId : {}",orderId,merchantId);
+        OrderRecord order = orderRepository.findByIdAndMerchantId(orderId, merchantId)
+                .orElseThrow(() -> new ResourceNotFoundException(ExceptionsUtil.ORDER_NOT_EXISTS, "ORDER_ID", "Order not found"));
+
+        List<Payment> paymentList = paymentRepository.findByOrder(order);
+        log.info("Fetched the paymentList :{} for  OrderId  : {}",paymentList,orderId);
+
+        return null;
     }
 }
