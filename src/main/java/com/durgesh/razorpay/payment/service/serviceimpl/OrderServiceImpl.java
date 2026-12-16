@@ -10,6 +10,7 @@ import com.durgesh.razorpay.payment.dto.response.OrderResponse;
 import com.durgesh.razorpay.payment.dto.response.PaymentResponse;
 import com.durgesh.razorpay.payment.entity.OrderRecord;
 import com.durgesh.razorpay.payment.entity.Payment;
+import com.durgesh.razorpay.payment.mapper.PaymentMapper;
 import com.durgesh.razorpay.payment.repository.OrderRepository;
 import com.durgesh.razorpay.payment.repository.PaymentRepository;
 import com.durgesh.razorpay.payment.service.OrderService;
@@ -22,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -30,6 +32,7 @@ public class OrderServiceImpl implements OrderService {
 
     private final OrderRepository orderRepository;
     private final PaymentRepository paymentRepository;
+    private final PaymentMapper paymentMapper;
 
     @Value("${payment.order.default-expiry-time:15}")
     private int defaultOrderExpiryTime;
@@ -129,9 +132,14 @@ public class OrderServiceImpl implements OrderService {
         OrderRecord order = orderRepository.findByIdAndMerchantId(orderId, merchantId)
                 .orElseThrow(() -> new ResourceNotFoundException(ExceptionsUtil.ORDER_NOT_EXISTS, "ORDER_ID", "Order not found"));
 
-        List<Payment> paymentList = paymentRepository.findByOrder(order);
+        List<Payment> paymentList = paymentRepository.findByOrderRecord(order);
         log.info("Fetched the paymentList :{} for  OrderId  : {}",paymentList,orderId);
 
-        return null;
+//        List<PaymentResponse> responseList = paymentList.stream()
+//                .map(payment -> paymentMapper.toPaymentResponse(payment))
+//                .collect(Collectors.toList());
+
+        List<PaymentResponse> responseList = paymentMapper.toResponseList(paymentList);
+        return responseList;
     }
 }
