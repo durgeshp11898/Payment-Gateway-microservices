@@ -4,7 +4,9 @@ import jakarta.persistence.*;
 
 import java.util.UUID;
 
-@Table(name = "merchant_webhook_config")
+@Table(name = "merchant_webhook_config", indexes = {
+        @Index(name = "idx_webhook_merchant_id", columnList ="merchant_id,enabled" )
+})
 @Entity
 public class MerchantWebhookConfig {
 

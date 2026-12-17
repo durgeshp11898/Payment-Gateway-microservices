@@ -17,7 +17,9 @@ import java.util.UUID;
 @NoArgsConstructor
 @Builder
 @Entity
-@Table(name = "payment_transition_logs")
+@Table(name = "payment_transition_logs", indexes = {
+        @Index(name = "idx_payment_transition_log_payment_id", columnList = "payment_id")
+})
 public class PaymentTransitionLogs {
 
 
