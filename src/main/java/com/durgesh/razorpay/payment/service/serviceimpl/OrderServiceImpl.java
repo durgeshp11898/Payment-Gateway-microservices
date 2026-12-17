@@ -10,6 +10,7 @@ import com.durgesh.razorpay.payment.dto.response.OrderResponse;
 import com.durgesh.razorpay.payment.dto.response.PaymentResponse;
 import com.durgesh.razorpay.payment.entity.OrderRecord;
 import com.durgesh.razorpay.payment.entity.Payment;
+import com.durgesh.razorpay.payment.mapper.OrderMapper;
 import com.durgesh.razorpay.payment.mapper.PaymentMapper;
 import com.durgesh.razorpay.payment.repository.OrderRepository;
 import com.durgesh.razorpay.payment.repository.PaymentRepository;
@@ -33,6 +34,8 @@ public class OrderServiceImpl implements OrderService {
     private final OrderRepository orderRepository;
     private final PaymentRepository paymentRepository;
     private final PaymentMapper paymentMapper;
+    private final OrderMapper  orderMapper;
+
 
     @Value("${payment.order.default-expiry-time:15}")
     private int defaultOrderExpiryTime;
@@ -53,24 +56,13 @@ public class OrderServiceImpl implements OrderService {
                 .customerId(merchantId)
                 .orderStatus(OrderStatus.CREATED)
                 .build();
-
-        log.info("Before Saving OrderDetails Inside Database: {} ",orderRecord);
-
-        OrderRecord order = orderRepository.save(orderRecord);
+        log.info("Before saving OrderRecord: {}", orderRecord);
+        OrderRecord savedOrder = orderRepository.save(orderRecord);
+        log.info("Order saved successfully. ID: {}", savedOrder.getId());
 
         //TODO:: publish kafka event about order creation
 
-        OrderResponse response = OrderResponse.builder()
-                .amount(order.getAmount())
-                .createdAt(LocalDateTime.now())
-                .expiresAt(order.getExpiresAt())
-                .id(order.getId())
-                .merchantId(order.getMerchantId())
-                .receipt(order.getReceipt())
-                .status(order.getOrderStatus())
-                .notes(order.getNotes())
-                .attempts(order.getAttempts())
-                .build();
+        OrderResponse response =   orderMapper.toOrderResponse(savedOrder);
         return response;
     }
 
@@ -80,18 +72,7 @@ public class OrderServiceImpl implements OrderService {
         OrderRecord order = orderRepository.findByIdAndMerchantId(orderId, merchantId)
                 .orElseThrow(() -> new ResourceNotFoundException(ExceptionsUtil.ORDER_NOT_EXISTS, "ORDER_ID", "Order not found"));
         log.info("Order Details fetched successfully : {}",order.toString());
-        OrderResponse response = OrderResponse.builder()
-                .id(order.getId())
-                .merchantId(order.getMerchantId())
-                .customerId(order.getCustomerId())
-                .receipt(order.getReceipt())
-                .amount(order.getAmount())
-                .status(order.getOrderStatus())
-                .attempts(order.getAttempts())
-                .notes(order.getNotes())
-                .expiresAt(order.getExpiresAt())
-                .createdAt(LocalDateTime.now()) //TODO : after auditing
-                .build();
+        OrderResponse response =   orderMapper.toOrderResponse(order);
         return response;
     }
 

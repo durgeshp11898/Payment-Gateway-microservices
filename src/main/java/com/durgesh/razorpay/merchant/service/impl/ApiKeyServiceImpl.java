@@ -9,6 +9,7 @@ import com.durgesh.razorpay.merchant.dto.response.ApiKeyCreateResponse;
 import com.durgesh.razorpay.merchant.dto.response.ApiKeyResponse;
 import com.durgesh.razorpay.merchant.entity.ApiKey;
 import com.durgesh.razorpay.merchant.entity.Merchant;
+import com.durgesh.razorpay.merchant.mapper.ApiKeyMapper;
 import com.durgesh.razorpay.merchant.repository.ApiKeyRepository;
 import com.durgesh.razorpay.merchant.repository.MerchantRepository;
 import com.durgesh.razorpay.merchant.service.ApiKeyService;
@@ -29,6 +30,7 @@ public class ApiKeyServiceImpl implements ApiKeyService {
     private final ApiKeyRepository apiKeyRepository;
 
     private final MerchantRepository merchantRepository;
+    private final ApiKeyMapper apiKeyMapper;
 
     @Override
     @Transactional
@@ -48,35 +50,15 @@ public class ApiKeyServiceImpl implements ApiKeyService {
                 .build();
         log.info("Saving the ApiKey entry into Db {}",apikey);
         ApiKey savedApiKey = apiKeyRepository.save(apikey);
-
-        ApiKeyResponse reponse = ApiKeyResponse.builder()
-                .id(savedApiKey.getId())
-                .keyId(savedApiKey.getKeyId())
-                .enabled(savedApiKey.getEnabled())
-                .environment(savedApiKey.getEnvironment())
-                .lastUsedAt(savedApiKey.getLastUsedAt())
-                .createdAt(LocalDateTime.now())
-                .build();
-
-        return reponse;
+        return apiKeyMapper.toApiKeyResponse(savedApiKey);
     }
 
     @Override
     public List<ApiKeyResponse> fetchApiKeyListOfMerchant(UUID merchantID) {
         log.info("Fetching List Inside Service Impl Layer");
         List<ApiKey> apiKey = apiKeyRepository.findByMerchantId(merchantID);
-        List<ApiKeyResponse> apiKeyResponse = apiKey.stream().map(
-                apikey -> ApiKeyResponse.builder()
-                        .environment(apikey.getEnvironment())
-                        .enabled(apikey.getEnabled())
-                        .lastUsedAt(apikey.getLastUsedAt())
-                        .id(apikey.getId())
-                        .keyId(apikey.getKeyId())
-                        .build()
-        ).collect(Collectors.toList());
-
+        List<ApiKeyResponse> apiKeyResponse = apiKeyMapper.toResponseList(apiKey);
         log.debug("Fetched api Key List with Merchant_id : {} Successfully : {}",merchantID,apiKeyResponse);
-
         return apiKeyResponse;
     }
 
