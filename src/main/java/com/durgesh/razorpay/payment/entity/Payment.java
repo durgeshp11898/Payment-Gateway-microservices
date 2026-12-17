@@ -1,5 +1,6 @@
 package com.durgesh.razorpay.payment.entity;
 
+import com.durgesh.razorpay.common.entity.BaseEntity;
 import com.durgesh.razorpay.common.enums.PaymentMethod;
 import com.durgesh.razorpay.common.enums.PaymentStatus;
 import jakarta.persistence.*;
@@ -22,7 +23,7 @@ import java.util.UUID;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class Payment {
+public class Payment extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = jakarta.persistence.GenerationType.UUID)

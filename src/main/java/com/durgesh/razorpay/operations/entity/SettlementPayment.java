@@ -1,5 +1,6 @@
 package com.durgesh.razorpay.operations.entity;
 
+import com.durgesh.razorpay.common.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 

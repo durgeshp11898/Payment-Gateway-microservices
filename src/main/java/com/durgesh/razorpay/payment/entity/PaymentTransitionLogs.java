@@ -1,5 +1,6 @@
 package com.durgesh.razorpay.payment.entity;
 
+import com.durgesh.razorpay.common.entity.BaseEntity;
 import com.durgesh.razorpay.common.enums.PaymentActor;
 import com.durgesh.razorpay.common.enums.PaymentEvent;
 import com.durgesh.razorpay.common.enums.PaymentStatus;
@@ -20,7 +21,7 @@ import java.util.UUID;
 @Table(name = "payment_transition_logs", indexes = {
         @Index(name = "idx_payment_transition_log_payment_id", columnList = "payment_id")
 })
-public class PaymentTransitionLogs {
+public class PaymentTransitionLogs extends BaseEntity {
 
 
     @Id
