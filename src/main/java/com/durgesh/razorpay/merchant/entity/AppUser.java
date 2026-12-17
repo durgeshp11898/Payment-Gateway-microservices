@@ -1,5 +1,6 @@
 package com.durgesh.razorpay.merchant.entity;
 
+import com.durgesh.razorpay.common.entity.BaseEntity;
 import com.durgesh.razorpay.common.enums.UserRole;
 import jakarta.persistence.*;
 import lombok.*;
@@ -16,7 +17,7 @@ indexes = {
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class AppUser {
+public class AppUser extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

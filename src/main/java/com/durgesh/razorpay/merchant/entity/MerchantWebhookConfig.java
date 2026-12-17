@@ -1,5 +1,6 @@
 package com.durgesh.razorpay.merchant.entity;
 
+import com.durgesh.razorpay.common.entity.BaseEntity;
 import jakarta.persistence.*;
 
 import java.util.UUID;
@@ -8,7 +9,7 @@ import java.util.UUID;
         @Index(name = "idx_webhook_merchant_id", columnList ="merchant_id,enabled" )
 })
 @Entity
-public class MerchantWebhookConfig {
+public class MerchantWebhookConfig extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

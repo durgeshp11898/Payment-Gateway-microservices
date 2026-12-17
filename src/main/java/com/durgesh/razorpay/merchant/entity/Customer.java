@@ -1,5 +1,6 @@
 package com.durgesh.razorpay.merchant.entity;
 
+import com.durgesh.razorpay.common.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -16,7 +17,7 @@ import java.util.UUID;
         @Index(name = "idx_customer_email",columnList = "email")
 })
 @Entity
-public class Customer {
+public class Customer extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;

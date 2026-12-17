@@ -1,5 +1,6 @@
 package com.durgesh.razorpay.merchant.entity;
 
+import com.durgesh.razorpay.common.entity.BaseEntity;
 import com.durgesh.razorpay.common.enums.BusinessType;
 import com.durgesh.razorpay.common.enums.MerchantStatus;
 import jakarta.persistence.*;
@@ -16,7 +17,7 @@ import java.util.UUID;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class Merchant {
+public class Merchant extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;

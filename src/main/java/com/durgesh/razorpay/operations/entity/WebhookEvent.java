@@ -1,6 +1,7 @@
 package com.durgesh.razorpay.operations.entity;
 
 
+import com.durgesh.razorpay.common.entity.BaseEntity;
 import com.durgesh.razorpay.common.enums.WebhookEventStatus;
 import jakarta.persistence.Entity;
 import jakarta.persistence.*;
@@ -19,7 +20,7 @@ import java.util.UUID;
 @Setter
 @AllArgsConstructor
 @RequiredArgsConstructor
-public class WebhookEvent {
+public class WebhookEvent extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
