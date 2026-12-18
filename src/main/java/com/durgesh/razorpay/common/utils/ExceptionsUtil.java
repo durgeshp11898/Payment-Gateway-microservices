@@ -9,5 +9,7 @@ public class ExceptionsUtil {
     public static final String ORDER_ALREADY_EXISTS = "ORDER_ALREADY_EXISTS";
     public static final String ORDER_NOT_EXISTS = "ORDER_NOT_EXISTS";
     public static final String CANNOT_CANCLE_ORDER = "CANNOT_CANCLE_ORDER";
+    public static final String ORDER_NOT_PAYABLE = "ORDER_NOT_PAYABLE";
+
 
 }
