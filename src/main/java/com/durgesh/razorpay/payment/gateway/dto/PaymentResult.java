@@ -1,6 +1,13 @@
 package com.durgesh.razorpay.payment.gateway.dto;
 
-public record PaymentResult(
+public sealed interface PaymentResult permits
+        PaymentResult.Pending,
+        PaymentResult.Success,
+        PaymentResult.Failure
+{
 
-) {
+    record Pending(String registrationRef) implements PaymentResult{}
+    record Failure(String errorCode, String errorDescription) implements PaymentResult{}
+    record Success(String bankReference) implements PaymentResult{}
+
 }
