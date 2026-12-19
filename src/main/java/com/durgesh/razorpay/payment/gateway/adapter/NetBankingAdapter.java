@@ -10,6 +10,7 @@ public class NetBankingAdapter implements PaymentAdapter {
 
     @Override
     public PaymentResult initiate(PaymentRequest request) {
+        log.info("Initiate Payment with NetBankingAdapter, paymentId: {}", request.paymentId());
         return null;
     }
 }
