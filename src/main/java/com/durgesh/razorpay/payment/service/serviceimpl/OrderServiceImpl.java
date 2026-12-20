@@ -24,7 +24,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -84,7 +83,7 @@ public class OrderServiceImpl implements OrderService {
                 .orElseThrow(() -> new ResourceNotFoundException(ExceptionsUtil.ORDER_NOT_EXISTS, "ORDER_ID", "Order not found"));
         if(order.getOrderStatus().equals(OrderStatus.CANCELLED) || order.getOrderStatus().equals(OrderStatus.PAID)){
             log.error("Cannot cancel order with status : {}",order.getOrderStatus().name());
-            throw new BusinessRuleViolationException(ExceptionsUtil.CANNOT_CANCLE_ORDER,
+            throw new BusinessRuleViolationException(ExceptionsUtil.CANNOT_CANCEL_ORDER,
                     "Cannot cancel order with status"+order.getOrderStatus().name());
         }
         log.info("Order fetched with status before cancel: {}",order.getOrderStatus().name());

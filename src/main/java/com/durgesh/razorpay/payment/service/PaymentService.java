@@ -7,5 +7,5 @@ import java.util.UUID;
 
 public interface PaymentService {
 
-    PaymentResponse intiatePayment(UUID merchantId, PaymentInitRequest paymentInitRequestDto);
+    PaymentResponse initiatePayment(UUID merchantId, PaymentInitRequest paymentInitRequestDto);
 }

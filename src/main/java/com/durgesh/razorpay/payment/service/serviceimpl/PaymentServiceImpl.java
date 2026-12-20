@@ -34,7 +34,7 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     @Transactional
-    public PaymentResponse intiatePayment(UUID merchantId, PaymentInitRequest paymentInitRequest) {
+    public PaymentResponse initiatePayment(UUID merchantId, PaymentInitRequest paymentInitRequest) {
         log.info("Payment initiated in PaymentServiceImpl with PaymentInitRequest method : {}  for orderID: {}, PaymentDetails : {}",paymentInitRequest.method(),paymentInitRequest.orderId(),paymentInitRequest.methodDetails());
 
         OrderRecord order = orderRepository.findByIdAndMerchantId(paymentInitRequest.orderId(), merchantId)
@@ -82,7 +82,7 @@ public class PaymentServiceImpl implements PaymentService {
                 payment.setProcessorReference(pending.registrationRef());
             }
         }
-        log.info("Saving all latest Modifiable entries for Payment & Order  Entites");
+        log.info("Saving all latest Modifiable entries for Payment & Order  Entitles");
         payment = paymentRepository.save(payment);
         orderRepository.save(order);
         PaymentResponse respose = paymentMapper.toPaymentResponse(payment);
