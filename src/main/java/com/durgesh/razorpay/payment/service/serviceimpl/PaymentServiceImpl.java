@@ -1,6 +1,7 @@
 package com.durgesh.razorpay.payment.service.serviceimpl;
 
 import com.durgesh.razorpay.common.enums.OrderStatus;
+import com.durgesh.razorpay.common.enums.PaymentEvent;
 import com.durgesh.razorpay.common.enums.PaymentStatus;
 import com.durgesh.razorpay.common.exceptions.BusinessRuleViolationException;
 import com.durgesh.razorpay.common.exceptions.ResourceNotFoundException;
@@ -16,11 +17,13 @@ import com.durgesh.razorpay.payment.mapper.PaymentMapper;
 import com.durgesh.razorpay.payment.repository.OrderRepository;
 import com.durgesh.razorpay.payment.repository.PaymentRepository;
 import com.durgesh.razorpay.payment.service.PaymentService;
+import com.durgesh.razorpay.payment.statemacine.PaymentTransitionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Service
@@ -31,24 +34,25 @@ public class PaymentServiceImpl implements PaymentService {
     private final OrderRepository orderRepository;
     private final PaymentGatewayRouter paymentGatewayRouter;
     private final PaymentMapper paymentMapper;
+    private final PaymentTransitionService paymentTransitionService;
 
     @Override
     @Transactional
     public PaymentResponse initiatePayment(UUID merchantId, PaymentInitRequest paymentInitRequest) {
-        log.info("Payment initiated in PaymentServiceImpl with PaymentInitRequest method : {}  for orderID: {}, PaymentDetails : {}",paymentInitRequest.method(),paymentInitRequest.orderId(),paymentInitRequest.methodDetails());
+        log.info("Payment initiated in PaymentServiceImpl with PaymentInitRequest method : {}  for orderID: {}, PaymentDetails : {}", paymentInitRequest.method(), paymentInitRequest.orderId(), paymentInitRequest.methodDetails());
 
         OrderRecord order = orderRepository.findByIdAndMerchantId(paymentInitRequest.orderId(), merchantId)
                 .orElseThrow(() -> new ResourceNotFoundException(ExceptionsUtil.ORDER_NOT_EXISTS, "ORDER_ID", "Order not found"));
 
-        if(order.getOrderStatus() != OrderStatus.CREATED && order.getOrderStatus() != OrderStatus.ATTEMPTED) {
-            log.error("Order status should be CREATED or ATTEMPTED not : {}",order.getOrderStatus());
+        if (order.getOrderStatus() != OrderStatus.CREATED && order.getOrderStatus() != OrderStatus.ATTEMPTED) {
+            log.error("Order status should be CREATED or ATTEMPTED not : {}", order.getOrderStatus());
             throw new BusinessRuleViolationException(ExceptionsUtil.ORDER_NOT_PAYABLE,
-                    "Order can not accept payment in orderStatus : "+order.getOrderStatus());
+                    "Order can not accept payment in orderStatus : " + order.getOrderStatus());
         }
         order.setOrderStatus(OrderStatus.ATTEMPTED);
-        order.setAttempts(order.getAttempts()+1);
+        order.setAttempts(order.getAttempts() + 1);
 
-        log.info("Setting up the Order details for Payment : {} ",order.toString());
+        log.info("Setting up the Order details for Payment : {} ", order.toString());
 
         Payment payment = Payment.builder()
                 .orderRecord(order)
@@ -59,34 +63,69 @@ public class PaymentServiceImpl implements PaymentService {
                 .idempotencyKey(UUID.randomUUID().toString()) //TODO: idempotency
                 .methodDetails(paymentInitRequest.methodDetails())
                 .build();
-        log.info("Saving the Payment Object in DB : {} ",payment);
+        log.info("Saving the Payment Object in DB : {} ", payment);
         Payment savedPayment = paymentRepository.save(payment);
         PaymentRequest paymentRequest = new PaymentRequest(payment.getId(),
                 paymentInitRequest.orderId(), merchantId,
                 order.getAmount(), paymentInitRequest.method(),
                 paymentInitRequest.methodDetails());
-        log.info("Invoking the PaymentGatewayRouter with PaymentRequest : {}",paymentRequest);
+        log.info("Invoking the PaymentGatewayRouter with PaymentRequest : {}", paymentRequest);
+        paymentTransitionService.applyTransition(payment, PaymentEvent.AUTHORIZE_ATTEMPT);
         PaymentResult result = paymentGatewayRouter.initiatePayment(paymentRequest);
-        log.info("Response from PaymentGatewayRouter method : {}",result);
-        switch(result){
-            case PaymentResult.Success success->{
+        log.info("Response from PaymentGatewayRouter method : {}", result);
+        switch (result) {
+            case PaymentResult.Success success -> {
                 log.warn("Invalid state");
                 return null;
             }
-            case PaymentResult.Failure  failure-> {
+            case PaymentResult.Failure failure -> {
+                paymentTransitionService.applyTransition(payment, PaymentEvent.AUTHORIZE_FAIL);
                 payment.setPaymentStatus(PaymentStatus.FAILED);
                 payment.setErrorCode(failure.errorCode());
                 payment.setErrorDescription(failure.errorDescription());
             }
-            case PaymentResult.Pending  pending -> {
+            case PaymentResult.Pending pending -> {
                 payment.setProcessorReference(pending.registrationRef());
             }
         }
         log.info("Saving all latest Modifiable entries for Payment & Order  Entitles");
         payment = paymentRepository.save(payment);
         orderRepository.save(order);
-        PaymentResponse respose = paymentMapper.toPaymentResponse(payment);
-        log.info("Method invocation successfully completed with PaymentResponse : {}",respose);
-        return respose;
+        //TODO:: send an outbox (kafka event)
+        PaymentResponse response = paymentMapper.toPaymentResponse(payment);
+        log.info("Method invocation successfully completed with PaymentResponse : {}", response);
+        return response;
+    }
+
+    @Override
+    @Transactional
+    public PaymentResponse capturePayment(UUID paymentId, UUID merchantId) {
+        log.info("CapturePayment invoked for PaymentId : {}", paymentId);
+        Payment payment = paymentRepository.findByIdAndMerchantId(paymentId, merchantId)
+                .orElseThrow(() -> new ResourceNotFoundException(ExceptionsUtil.INVALID_PAYMENT_ID, "PAYMENT_ID", "Payment not found"));
+
+        paymentTransitionService.applyTransition(payment, PaymentEvent.CAPTURE_REQUEST);
+        payment.setPaymentStatus(PaymentStatus.CAPTURING); //TODO : State machine properly
+        PaymentResult paymentResult = paymentGatewayRouter.capturePayment(payment.getMethod(), payment.getId());
+
+        if (paymentResult instanceof PaymentResult.Success success) {
+            paymentTransitionService.applyTransition(payment, PaymentEvent.CAPTURE_SUCCESS);
+            payment.setPaymentStatus(PaymentStatus.CAPTURED);
+            payment.setCapturedAt(LocalDateTime.now());
+            log.info("Payment captured for  paymentId : {}",paymentId);
+        } else if (paymentResult instanceof PaymentResult.Failure failure) {
+            paymentTransitionService.applyTransition(payment, PaymentEvent.CAPTURE_FAIL);
+            payment.setPaymentStatus(PaymentStatus.AUTHORIZED);
+            payment.setCapturedAt(LocalDateTime.now());
+            payment.setErrorCode(failure.errorCode());
+            payment.setErrorDescription(failure.errorDescription());
+            log.warn("Payment captured failed for  paymentId : {}",paymentId);
+        }
+        log.info("updating  the capturePayment : {} ",payment);
+        paymentRepository.save(payment);
+
+        //TODO:: send an outbox (kafka event)
+        return paymentMapper.toPaymentResponse(payment);
     }
 }
+
