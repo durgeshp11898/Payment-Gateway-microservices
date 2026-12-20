@@ -27,7 +27,9 @@ public class PaymentProcessorRouter {
         }
         log.info("PaymentProcessorRouter processor for PaymentId : {} and  PaymentResult is : {}",request.paymentId(),processor);
 
-        return processor.charge(request);
+        PaymentProcessorResponse response = processor.charge(request);
+        log.info("PaymentProcessorResponse : {} for paymentId : {}",response, request.paymentId());
+        return response;
     }
 
 }
