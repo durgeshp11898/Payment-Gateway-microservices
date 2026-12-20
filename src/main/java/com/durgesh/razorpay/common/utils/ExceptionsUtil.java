@@ -14,6 +14,7 @@ public class ExceptionsUtil {
     public static final String UPI_PAYMENT_FAILED = "UPI_PAYMENT_FAILED";
     public static final String INVALID_BANK_DETAILS = "INVALID_BANK_DETAILS";
     public static final String INVALID_UPI_DETAILS = "INVALID_UPI_DETAILS";
+    public static final String INVALID_PAYMENT_ID = "INVALID_PAYMENT_ID";
 
 
 

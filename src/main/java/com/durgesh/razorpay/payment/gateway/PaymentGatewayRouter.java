@@ -9,6 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
+import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
@@ -27,5 +28,18 @@ public class PaymentGatewayRouter {
         PaymentResult paymentResult = adapter.initiate(request);
         log.info("PaymentGatewayRouter paymentResult for PaymentId : {} and  PaymentResult is : {}",request.paymentId(),paymentResult);
         return paymentResult;
+    }
+
+    public PaymentResult capturePayment(PaymentMethod method, UUID paymentId) {
+        log.info("Initiating PaymentGatewayRouter for capturePayment");
+        PaymentAdapter adapter = paymentMethodPaymentAdapterMap.get(method);
+        log.info("Found the Adapter for capturePayment is : {}",adapter);
+        if (adapter == null) {
+            throw new IllegalArgumentException("No payment adapter registered for method: "+method);
+        }
+        PaymentResult paymentResult = adapter.capturePayment(paymentId);
+        log.info("PaymentGatewayRouter paymentResult for method : {} and  PaymentResult is : {}",method,paymentResult);
+        return paymentResult;
+
     }
 }
