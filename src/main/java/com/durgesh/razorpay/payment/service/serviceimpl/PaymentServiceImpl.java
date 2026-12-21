@@ -83,6 +83,7 @@ public class PaymentServiceImpl implements PaymentService {
                 payment.setPaymentStatus(PaymentStatus.FAILED);
                 payment.setErrorCode(failure.errorCode());
                 payment.setErrorDescription(failure.errorDescription());
+                log.info("Response from PaymentGatewayRouter method payment: {}", payment);
             }
             case PaymentResult.Pending pending -> {
                 payment.setProcessorReference(pending.registrationRef());
