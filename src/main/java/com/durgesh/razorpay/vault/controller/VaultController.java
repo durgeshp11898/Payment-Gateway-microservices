@@ -27,8 +27,10 @@ public class VaultController {
     @PostMapping("/tokenize")
     public ResponseEntity<TokenizeResponse> tokenize(@Valid @RequestBody TokenizeRequest request) {
         log.info("Tokenize Request has been invoked for MerchantId : {}",merchantId);
+        TokenizeResponse tokenizeResponse = vaultService.tokenize(request, merchantId);
+        log.info("TokenizeResponse : {} for MerchantId : {}",tokenizeResponse,merchantId);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(vaultService.tokenize(request, merchantId));
+                .body(tokenizeResponse);
     }
 
 }

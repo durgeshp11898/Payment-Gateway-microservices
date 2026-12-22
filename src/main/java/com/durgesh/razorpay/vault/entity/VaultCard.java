@@ -1,6 +1,7 @@
 package com.durgesh.razorpay.vault.entity;
 
 import com.durgesh.razorpay.common.entity.BaseEntity;
+import com.durgesh.razorpay.common.enums.CardBrand;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -33,7 +34,7 @@ public class VaultCard extends BaseEntity {
     private byte[] encryptedDek;
 
     @Column(name = "brand", length = 50, nullable = false)
-    private String brand;
+    private CardBrand brand;
 
     @Column(name = "expiry_month", length = 2, nullable = false)
     private String expiryMonth;
