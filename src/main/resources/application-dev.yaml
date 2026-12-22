@@ -32,3 +32,6 @@ logging:
 payment:
   order:
     default-expiry-time: 10
+#Vault Master Key
+vault:
+  master-key: NqcfbJG1zkOfBsNF/wPmlLA7aaOvh9RCHTYYgY/9A2Q=
