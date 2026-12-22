@@ -10,6 +10,7 @@ import javax.crypto.spec.SecretKeySpec;
 @Configuration
 public class VaultEncryptionConfig {
 
+
     public static BytesEncryptor panEncrypter(byte[] dek) {
         SecretKeySpec decKey = new SecretKeySpec(dek, "AES");
         return new AesBytesEncryptor(decKey, KeyGenerators.secureRandom(12),

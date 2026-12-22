@@ -11,6 +11,5 @@ import java.util.UUID;
 
 public interface VaultService {
     TokenizeResponse tokenize( TokenizeRequest request, UUID merchantId);
-
     PaymentProcessorResponse charge(UUID uuid, String token, Money amount, Map<String, Object> stringObjectMap);
 }
