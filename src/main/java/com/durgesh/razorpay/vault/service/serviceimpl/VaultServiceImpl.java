@@ -34,7 +34,7 @@ public class VaultServiceImpl implements VaultService {
 
     private final VaultCardRepository vaultCardRepository;
     private final CardTokenRepository cardTokenRepository;
-    private final BytesEncryptor dekEncrypter;
+    private  BytesEncryptor dekEncrypter;
     private  final PaymentProcessorRouter paymentProcessorRouter;
 
     @Override

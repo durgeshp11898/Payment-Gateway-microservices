@@ -24,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -127,6 +128,62 @@ public class PaymentServiceImpl implements PaymentService {
 
         //TODO:: send an outbox (kafka event)
         return paymentMapper.toPaymentResponse(payment);
+    }
+
+    @Override
+    @Transactional
+    public void resolveAuthorization(UUID paymentId, boolean approve, String bankRef, String errorCode, String errorDescription) {
+
+//        Payment payment = paymentRepository.findById(paymentId)
+//                .orElseThrow(() -> new ResourceNotFoundException("Payment", paymentId));
+
+        Payment payment = paymentRepository.findByIdForUpdate(paymentId)
+                .orElseThrow(() -> new ResourceNotFoundException(ExceptionsUtil.INVALID_PAYMENT_ID,"Payment", paymentId));
+
+        if (payment.getPaymentStatus() != PaymentStatus.AUTHORIZING) {
+            log.warn("Payment is not in Authorizing state, paymentID: {}, status: {}", paymentId, payment.getPaymentStatus());
+            return;
+        }
+
+        OrderRecord orderRecord = payment.getOrderRecord();
+
+        if (approve) {
+            paymentTransitionService.applyTransition(payment, PaymentEvent.AUTHORIZE_SUCCESS);
+            payment.setBankReference(bankRef);
+            payment.setAuthorizedAt(LocalDateTime.now());
+
+            // Auto-capture
+            paymentTransitionService.applyTransition(payment, PaymentEvent.CAPTURE_REQUEST);
+            PaymentResult captureResult = paymentGatewayRouter.capturePayment(payment.getMethod(), paymentId);
+
+            if(captureResult instanceof PaymentResult.Success success) {
+                paymentTransitionService.applyTransition(payment, PaymentEvent.CAPTURE_SUCCESS);
+                payment.setCapturedAt(LocalDateTime.now());
+                orderRecord.setOrderStatus(OrderStatus.PAID);
+            } else if (captureResult instanceof  PaymentResult.Failure failure){
+                paymentTransitionService.applyTransition(payment, PaymentEvent.CAPTURE_FAIL);
+                payment.setErrorCode(failure.errorCode());
+                payment.setErrorDescription(failure.errorDescription());
+            }
+        } else {
+            paymentTransitionService.applyTransition(payment, PaymentEvent.AUTHORIZE_FAIL);
+            payment.setErrorCode(errorCode);
+            payment.setErrorDescription(errorDescription);
+        }
+
+        paymentRepository.save(payment);
+        orderRepository.save(orderRecord);
+
+//        eventPublisher.publish(EventAggregateType.PAYMENT, payment.getId(), "PAYMENT_STATUS_CHANGED",
+//                Map.of("orderId", payment.getOrder().getId().toString(),
+//                        "paymentId", payment.getId().toString(),
+//                        "merchantId", payment.getMerchantId().toString(),
+//                        "paymentStatus", payment.getStatus().name(),
+//                        "amountUnits", payment.getAmount().getAmountUnits(),
+//                        "amountCurrency", payment.getAmount().getCurrency(),
+//                        "paymentMethod", payment.getMethod()
+//                )
+//        );
     }
 }
 
