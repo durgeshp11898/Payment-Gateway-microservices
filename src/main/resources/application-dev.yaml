@@ -7,7 +7,7 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: update
     show-sql: false
     properties:
       hibernate:
@@ -43,7 +43,7 @@ payment:
         min-delay-seconds: 1
         max-delay-seconds: 3
         success-rate: 95
-      NET_BANKING:
+      NETBANKING:
         min-delay-seconds: 4
         max-delay-seconds: 10
         success-rate: 80

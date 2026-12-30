@@ -23,7 +23,7 @@ public class OrderController {
 
     private final OrderService orderService;
     //dummy merchant added for Order
-    UUID merchantId = UUID.fromString("edc8c47c-7fd0-4f73-a3f1-24e645d3079c");//TODO: Replace it with Merchant id
+    UUID merchantId = UUID.fromString("b4e8fa2f-28f5-43eb-ab72-0427aab42df7");//TODO: Replace it with Merchant id
 
     @PostMapping
     public ResponseEntity<OrderResponse> createOrder(@RequestBody @Valid CreateOrderRequest request) {
