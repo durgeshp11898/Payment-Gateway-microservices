@@ -30,4 +30,11 @@ public class GlobalExceptionHandler {
                 .body(ErrorResponse.of(ex.getErrorCode(), ex.getMessage(), null));
     }
 
+    @ExceptionHandler(BusinessRuleViolationException.class)
+    public ResponseEntity<ErrorResponse> businessRuleViolationException(BusinessRuleViolationException ex) {
+        log.error("BusinessRuleViolationException occurred: {}", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE)
+                .body(ErrorResponse.of(ex.getErrorCode(), ex.getMessage(), null));
+    }
+
 }

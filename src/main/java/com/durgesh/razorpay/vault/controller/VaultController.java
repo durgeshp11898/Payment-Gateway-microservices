@@ -23,7 +23,7 @@ public class VaultController {
 
     private final VaultService vaultService;
 
-    UUID merchantId = UUID.fromString("edc8c47c-7fd0-4f73-a3f1-24e645d3079c"); //TODO:: replace with merchant context
+    UUID merchantId = UUID.fromString("b4e8fa2f-28f5-43eb-ab72-0427aab42df7"); //TODO:: replace with merchant context
     @PostMapping("/tokenize")
     public ResponseEntity<TokenizeResponse> tokenize(@Valid @RequestBody TokenizeRequest request) {
         log.info("Tokenize Request has been invoked for MerchantId : {}",merchantId);

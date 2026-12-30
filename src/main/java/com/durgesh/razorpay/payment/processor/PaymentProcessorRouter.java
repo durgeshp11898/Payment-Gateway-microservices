@@ -17,7 +17,7 @@ public class PaymentProcessorRouter {
     private final Map<PaymentMethod, PaymentProcessor> paymentProcessors;
 
     public PaymentProcessorResponse charge(PaymentProcessorRequest request) {
-        log.info("Initiating PaymentProcessorRouter");
+        log.info("Initiating PaymentProcessorRouter : {}",request.method());
 
         PaymentProcessor processor = paymentProcessors.get(request.method());
         log.info("Found the processor for request is : {}",processor);

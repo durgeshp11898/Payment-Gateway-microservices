@@ -174,6 +174,7 @@ public class PaymentServiceImpl implements PaymentService {
         paymentRepository.save(payment);
         orderRepository.save(orderRecord);
 
+        //TODO:: send an outbox kafka
 //        eventPublisher.publish(EventAggregateType.PAYMENT, payment.getId(), "PAYMENT_STATUS_CHANGED",
 //                Map.of("orderId", payment.getOrder().getId().toString(),
 //                        "paymentId", payment.getId().toString(),
