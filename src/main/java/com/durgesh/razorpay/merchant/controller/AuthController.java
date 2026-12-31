@@ -1,6 +1,8 @@
 package com.durgesh.razorpay.merchant.controller;
 
 
+import com.durgesh.razorpay.merchant.dto.request.LoginRequest;
+import com.durgesh.razorpay.merchant.dto.response.LoginResponse;
 import com.durgesh.razorpay.merchant.dto.response.MerchantResponse;
 import com.durgesh.razorpay.merchant.dto.request.MerchantSignupRequest;
 import com.durgesh.razorpay.merchant.service.AuthService;
@@ -25,6 +27,14 @@ public class AuthController {
         MerchantResponse merchantResponse =  authService.signup(request);
         log.info("Sign up response: {}", merchantResponse);
         return ResponseEntity.status(HttpStatus.CREATED).body(merchantResponse);
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponse> login(@Valid  @RequestBody LoginRequest request) {
+        log.info("Login  request: {}", request);
+        LoginResponse loginResponse =  authService.login(request);
+        log.info("Login response: {}", loginResponse);
+        return ResponseEntity.status(HttpStatus.OK).body(loginResponse);
     }
 
 
