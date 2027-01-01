@@ -29,6 +29,7 @@ public class OrderController {
     public ResponseEntity<OrderResponse> createOrder(@RequestBody @Valid CreateOrderRequest request) {
         log.info("Order Creation Flow Started for Order : {}",request);
         UUID merchantId = merchantContext.getMerchantId();
+
         OrderResponse orderResponse =  orderService.createOrder(merchantId,request);
         log.info("Order has been created successfully !");
         return ResponseEntity.status(HttpStatus.CREATED)

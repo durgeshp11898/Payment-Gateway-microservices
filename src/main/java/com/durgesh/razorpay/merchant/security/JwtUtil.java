@@ -28,10 +28,10 @@ public class JwtUtil {
                 .subject(email)
                 .issuedAt(Date.from(instant))
                 .expiration(Date.from(instant.plusSeconds(60*100)))
-                .claim("merchant_id",merchantId)
-                .claim("role",role)
+                .claim("merchant_id", merchantId)
+                .claim("role", role)
+                .signWith(getSecretKey())
                 .compact();
-
     }
 
     public Claims verifyAccessToken(String accessToken) {

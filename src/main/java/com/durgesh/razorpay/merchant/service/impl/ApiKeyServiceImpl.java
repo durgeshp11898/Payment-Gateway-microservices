@@ -16,6 +16,7 @@ import com.durgesh.razorpay.merchant.service.ApiKeyService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -31,6 +32,7 @@ public class ApiKeyServiceImpl implements ApiKeyService {
 
     private final MerchantRepository merchantRepository;
     private final ApiKeyMapper apiKeyMapper;
+    private BCryptPasswordEncoder bCryptPasswordEncoder = new BCryptPasswordEncoder();
 
     @Override
     @Transactional
@@ -44,7 +46,7 @@ public class ApiKeyServiceImpl implements ApiKeyService {
         ApiKey apikey =  ApiKey.builder()
                 .environment(request.environment())
                 .keyId(keyId)
-                .keySecretHash(rawSecret)
+                .keySecretHash(bCryptPasswordEncoder.encode(rawSecret))
                 .merchant(merchant)
                 .lastUsedAt(LocalDateTime.now())
                 .build();
@@ -93,7 +95,7 @@ public class ApiKeyServiceImpl implements ApiKeyService {
 
         String newRawSecret = RandomizerUtil.randomBase64(40);
         key.setPreviousKeysSecretHash(key.getKeySecretHash()); // setting old secret to previous secret and adding new
-        key.setKeySecretHash(newRawSecret); //TODO: need to encode with Bcrypt password encoder
+        key.setKeySecretHash(bCryptPasswordEncoder.encode(newRawSecret));
         key.setRotatedAt(LocalDateTime.now());
         key.setGracePeriodExpiresAt(LocalDateTime.now().plusHours(24)); //set grace period to 24 hours
         log.info("Persisting the updated key with new KeySecret ApiKey: {}", key);

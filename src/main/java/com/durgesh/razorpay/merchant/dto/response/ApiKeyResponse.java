@@ -13,6 +13,7 @@ public record ApiKeyResponse(
         String keyId,
         Environment environment,
         boolean enabled,
+        String keySecret,
         LocalDateTime lastUsedAt,
         LocalDateTime createdAt
 

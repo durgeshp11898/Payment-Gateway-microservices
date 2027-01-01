@@ -42,7 +42,7 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public OrderResponse createOrder(UUID merchantId, CreateOrderRequest request) {
-        log.info("Order creation is initiated in service implementation");
+        log.info("Order creation is initiated in service implementation: {}",merchantId);
         if(null != request.receipt() && orderRepository.existsByMerchantIdAndReceipt(merchantId,request.receipt())){
             throw new DuplicateResourceException("Order with Receipt already exist ! ",ExceptionsUtil.ORDER_ALREADY_EXISTS);
         }

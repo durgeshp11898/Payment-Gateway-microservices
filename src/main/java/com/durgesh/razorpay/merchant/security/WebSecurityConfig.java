@@ -3,6 +3,7 @@ package com.durgesh.razorpay.merchant.security;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -21,8 +22,10 @@ public class WebSecurityConfig {
     private static final String[] API_KEY_ROUTES = {"/v1/orders/**", "/v1/payments/**", "/v1/vault/**"};
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private  final ApiKeyAuthenticationFilter apiKeyAuthenticationFilter;
 
     @Bean
+    @Order(1)
     public SecurityFilterChain jwtFilterChain(HttpSecurity httpSecurity){
 
         return httpSecurity
@@ -37,6 +40,23 @@ public class WebSecurityConfig {
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
+    @Bean
+    @Order(2)
+    public SecurityFilterChain apiKeyChain(HttpSecurity http) {
+        return http
+                .securityMatcher(API_KEY_ROUTES)
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(session -> session
+                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth
+                        .anyRequest().authenticated()
+                )
+                .addFilterBefore(apiKeyAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+               // .addFilterAfter(idempotencyFilter, ApiKeyAuthenticationFilter.class)
+                .build();
+    }
+
+
 
     @Bean
     public PasswordEncoder passwordEncoder() {
