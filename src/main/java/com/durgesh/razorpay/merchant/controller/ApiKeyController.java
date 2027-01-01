@@ -3,6 +3,7 @@ package com.durgesh.razorpay.merchant.controller;
 import com.durgesh.razorpay.merchant.dto.request.ApiKeyRequest;
 import com.durgesh.razorpay.merchant.dto.response.ApiKeyCreateResponse;
 import com.durgesh.razorpay.merchant.dto.response.ApiKeyResponse;
+import com.durgesh.razorpay.merchant.security.MerchantContext;
 import com.durgesh.razorpay.merchant.service.ApiKeyService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -16,15 +17,18 @@ import java.util.UUID;
 
 @RestController
 @Slf4j
-@RequestMapping("/v1/merchants")
+@RequestMapping("/v1/merchants/api-keys")
 @RequiredArgsConstructor
 public class ApiKeyController {
 
     private final ApiKeyService apiKeyService;
+    private final MerchantContext merchantContext;
 
-    @PostMapping("/{merchantID}/api-keys")
-    public ResponseEntity<ApiKeyResponse> createApiKey(@Valid @RequestBody ApiKeyRequest request, @PathVariable("merchantID") UUID merchantID) {
+    @PostMapping("/api-keys")
+    public ResponseEntity<ApiKeyResponse> createApiKey(@Valid @RequestBody ApiKeyRequest request) {
         log.info("Creating API key for merchant with request: {}", request);
+        UUID merchantID = merchantContext.getMerchantId();
+        log.info("Fetched  merchantId from  context: {}", merchantID);
         ApiKeyResponse response = apiKeyService.createApiKey(merchantID, request);
         log.info("ApiKeyResponse after saved entry {}",response);
         return ResponseEntity.status(HttpStatus.CREATED)

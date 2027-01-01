@@ -1,5 +1,6 @@
 package com.durgesh.razorpay.payment.controller;
 
+import com.durgesh.razorpay.merchant.security.MerchantContext;
 import com.durgesh.razorpay.payment.dto.request.CreateOrderRequest;
 import com.durgesh.razorpay.payment.dto.response.OrderResponse;
 import com.durgesh.razorpay.payment.service.OrderService;
@@ -22,14 +23,13 @@ import java.util.UUID;
 public class OrderController {
 
     private final OrderService orderService;
-    //dummy merchant added for Order
-    UUID merchantId = UUID.fromString("b4e8fa2f-28f5-43eb-ab72-0427aab42df7");//TODO: Replace it with Merchant id
+    private final MerchantContext merchantContext;
 
     @PostMapping
     public ResponseEntity<OrderResponse> createOrder(@RequestBody @Valid CreateOrderRequest request) {
         log.info("Order Creation Flow Started for Order : {}",request);
+        UUID merchantId = merchantContext.getMerchantId();
         OrderResponse orderResponse =  orderService.createOrder(merchantId,request);
-        //merchantContext.getMerchantId()
         log.info("Order has been created successfully !");
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(orderResponse);
