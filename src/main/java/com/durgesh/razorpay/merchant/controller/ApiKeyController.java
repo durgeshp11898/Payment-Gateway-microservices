@@ -8,6 +8,8 @@ import com.durgesh.razorpay.merchant.service.ApiKeyService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,6 +19,7 @@ import java.util.UUID;
 
 @RestController
 @Slf4j
+@Tag(name = "Api Key API", description = "API Key management APIs")
 @RequestMapping("/v1/merchants")
 @RequiredArgsConstructor
 public class ApiKeyController {
@@ -25,6 +28,7 @@ public class ApiKeyController {
     private final MerchantContext merchantContext;
 
     @PostMapping("/api-keys")
+    @Operation(summary = "Create API Key", description = "Creates a new API key for the authenticated merchant")
     public ResponseEntity<ApiKeyResponse> createApiKey(@Valid @RequestBody ApiKeyRequest request) {
         log.info("Creating API key for merchant with request: {}", request);
         UUID merchantID = merchantContext.getMerchantId();
